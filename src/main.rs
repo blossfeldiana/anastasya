@@ -22,7 +22,11 @@ fn main() -> color_eyre::Result<()> {
     let game = Game::new(&args.install_path, GameEdition::Global);
     let diff = game.try_get_diff().map_err(|e| eyre!(e))?;
 
-    let pb = ProgressBar::new(diff.downloaded_size().unwrap());
+    let Some(total_download_size) = diff.downloaded_size() else {
+        return Err(eyre!("Latest game version is already installed"));
+    };
+
+    let pb = ProgressBar::new(total_download_size);
     pb.set_style(ProgressStyle::with_template("{spinner:.green} [{elapsed_precise}] [{wide_bar:.cyan/blue}] {bytes}/{total_bytes} ({eta})").unwrap().progress_chars("#>-"));
 
     diff.install_to(&args.install_path, 8, move |update| {
